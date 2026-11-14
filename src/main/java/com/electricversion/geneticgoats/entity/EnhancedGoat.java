@@ -207,7 +207,7 @@ public class EnhancedGoat extends EnhancedAnimalRideableAbstract implements IFor
     }
 
     @Override
-    protected int getAdultAge() {
+    protected long getAdultAge() {
         return GoatsCommonConfig.COMMON.growthTime.get();
     }
 
@@ -559,7 +559,7 @@ public class EnhancedGoat extends EnhancedAnimalRideableAbstract implements IFor
     @Override
     protected void setTexturePaths() {
         if (getGenes() != null) {
-            GoatTexture.calculateTexture(this, getGenes().getAutosomalGenes(), getStringUUID().toCharArray());
+            GoatTexture.calculateTexture(this, getGenes().getAutosomalGenes());
         }
     }
 
