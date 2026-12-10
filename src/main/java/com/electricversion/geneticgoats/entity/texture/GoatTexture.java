@@ -400,6 +400,7 @@ public class GoatTexture {
         makeBlackMask(builder, blackGroup.maskTexture(), hairType);
         makeBlackColor(blackGroup.content(), color);
 
+        // TODO: Restructure the white/moonspot nonsense
         // White Layer & Moonspots, they share a space effectively so they interact closely with each other
         Mask whiteBottomGroup = rootMask.content().addMaskGroup();
         Mask moonspotBottomGroup = rootMask.content().addMaskGroup();
@@ -411,17 +412,17 @@ public class GoatTexture {
         makeWhiteMask(builder, whiteBottomGroup.maskTexture(), whiteMiddleGroup.maskTexture(), whiteTopGroup.maskTexture(), whiteRoanGroup.maskTexture(), hairType);
         makeMoonspotMask(builder, moonspotBottomGroup.maskTexture(), moonspotTopGroup.maskTexture(), hairType);
 
-        makeBrockledWhiteColor(builder, whiteBottomGroup.content(), color, hairType);
+        if (whiteBottomGroup.maskTexture().grouping().isPopulated()) makeBrockledWhiteColor(builder, whiteBottomGroup.content(), color, hairType);
 
-        makeMoonspotColor(moonspotBottomGroup.content(), color);
-        
-        makeBrockledWhiteColor(builder, whiteMiddleGroup.content(), color, hairType);
+        if (moonspotBottomGroup.maskTexture().grouping().isPopulated()) makeMoonspotColor(moonspotBottomGroup.content(), color);
 
-        makeMoonspotColor(moonspotTopGroup.content(), color);
+        if (whiteMiddleGroup.maskTexture().grouping().isPopulated())makeBrockledWhiteColor(builder, whiteMiddleGroup.content(), color, hairType);
 
-        makeBrockledWhiteColor(builder, whiteTopGroup.content(), color, hairType);
+        if (moonspotTopGroup.maskTexture().grouping().isPopulated()) makeMoonspotColor(moonspotTopGroup.content(), color);
 
-        makeWhiteColor(whiteRoanGroup.content(), color);
+        if (whiteTopGroup.maskTexture().grouping().isPopulated()) makeBrockledWhiteColor(builder, whiteTopGroup.content(), color, hairType);
+
+        if (whiteRoanGroup.maskTexture().grouping().isPopulated()) makeWhiteColor(whiteRoanGroup.content(), color);
 
 
         boolean curlyOrWavy = builder.gene(48) == 2 || builder.gene(49) == 2;
