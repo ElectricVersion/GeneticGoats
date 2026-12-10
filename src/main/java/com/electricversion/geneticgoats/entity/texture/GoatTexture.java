@@ -212,7 +212,14 @@ public class GoatTexture {
     };
 
     private static final String[][][] TX_SOCKS_FRONT = new String[][][]{
-            {},
+            {
+                    {
+                        "",
+                    },
+                    {
+                        "",
+                    }
+            },
             { // LOW
                     {
                             "shared/white/socks/broken/socks_low_broken_front1.png",
@@ -240,7 +247,14 @@ public class GoatTexture {
     };
 
     private static final String[][][] TX_SOCKS_BACK = new String[][][]{
-            {},
+            {
+                    {
+                            "",
+                    },
+                    {
+                            "",
+                    }
+            },
             { // LOW
                     {
                             "shared/white/socks/broken/socks_low_broken_back1.png",
