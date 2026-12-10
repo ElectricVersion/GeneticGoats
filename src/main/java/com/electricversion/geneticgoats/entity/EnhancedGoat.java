@@ -564,11 +564,6 @@ public class EnhancedGoat extends EnhancedAnimalRideableAbstract implements IFor
     }
 
     @Override
-    protected void setAlphaTexturePaths() {
-        // Unused in newer GA animals and can probably be considered deprecated.
-    }
-
-    @Override
     @OnlyIn(Dist.CLIENT)
     public GoatModelData getModelData() {
         return goatModelData;

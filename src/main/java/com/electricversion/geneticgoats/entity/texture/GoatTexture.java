@@ -2,24 +2,12 @@ package com.electricversion.geneticgoats.entity.texture;
 
 import com.electricversion.geneticgoats.entity.EnhancedGoat;
 import com.electricversion.geneticgoats.util.AddonUtils;
+import com.electricversion.geneticgoats.util.GoatVariationKeys;
 import mokiyoki.enhancedanimals.renderer.texture.*;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public class GoatTexture {
-
-    /* UUID SLOTS */
-//    private final int IDX_SEX = 0;
-    private static final int IDX_KIT_BODY = 1;
-    private static final int IDX_KIT_HEAD = 2;
-    private static final int IDX_BELT_BODY = 3;
-    private static final int IDX_FLOWERY = 4;
-    private static final int IDX_BLAZE = 5;
-    private static final int IDX_SOCK_WEIGHT = 6;
-    private static final int IDK_SOCK_FRONT = 7;
-    // Index 8 is a dash so skip
-    private static final int IDK_SOCK_BACK = 9;
-    private static final int IDX_MOONSPOTS = 10;
 
     private static final String[] AGOUTIS = new String[]{
             "", "bezoar", "gold", "buckskin", "chamoisee", "swiss", "cou_clair",
@@ -406,11 +394,8 @@ public class GoatTexture {
         Mask whiteTopGroup =  rootMask.content().addMaskGroup();
         Mask whiteRoanGroup = rootMask.content().addMaskGroup();
 
-
-
         makeWhiteMask(builder, whiteBottomGroup.maskTexture(), whiteMiddleGroup.maskTexture(), whiteTopGroup.maskTexture(), whiteRoanGroup.maskTexture(), hairType);
         makeMoonspotMask(builder, moonspotBottomGroup.maskTexture(), moonspotTopGroup.maskTexture(), hairType);
-
 
         makeBrockledWhiteColor(builder, whiteBottomGroup.content(), color, hairType);
 
@@ -428,7 +413,7 @@ public class GoatTexture {
         boolean curlyOrWavy = builder.gene(48) == 2 || builder.gene(49) == 2;
         // Curly haired/Angora shading and details
         if (angora || curlyOrWavy) {
-            makeHairDetailGroup(builder, rootMask.content(), color, hairType));
+            makeHairDetailGroup(builder, rootMask.content(), color, hairType);
         }
 
         // Detail Layer
@@ -438,7 +423,7 @@ public class GoatTexture {
 
         makeEyeGroup(builder, rootMask.content());
 
-        goat.setTextureGrouping(rootGroup);
+        builder.finishTexture();
     }
 
     private static void makeBrockledWhiteColor(TextureBuilder builder, TextureGroup parent, GoatColors color, int hairType) {
@@ -600,7 +585,7 @@ public class GoatTexture {
             // Not Dom White
             if (builder.gene(4) == 3 || builder.gene(5) == 3) {
                 // Goulet
-                int gouletRandom = AddonUtils.hexToInt(uuidArry[IDX_KIT_BODY], (whiteSize == 2 ? 4 : 8));
+                int gouletRandom = builder.randomBoundedInt(GoatVariationKeys.GOAT_KIT_BODY, whiteSize == 2 ? 4 : 8);
                 if (whiteSize == 2) {
                     topParent.addTexture(HAIR_PREFIX[hairType] + TX_GOULET[whiteSize][gouletRandom]);
                 } else {
@@ -611,7 +596,7 @@ public class GoatTexture {
                 // Piebald
                 if (builder.gene(58) != 1 || builder.gene(59) != 1) {
                     // Piebald AND belt
-                    int piebaldBeltRandom = AddonUtils.hexToInt(uuidArry[IDX_KIT_BODY], 8);
+                    int piebaldBeltRandom = builder.randomBoundedInt(GoatVariationKeys.GOAT_KIT_BODY, 8);
 
                     if (whiteSize > 0) {
                         topParent.addTexture(HAIR_PREFIX[hairType] + TX_PIEBALD_BELT[whiteSize][piebaldBeltRandom]);
@@ -620,8 +605,8 @@ public class GoatTexture {
                     }
                 } else {
                     // Piebald without belt
-                    int piebaldBodyRandom = AddonUtils.hexToInt(uuidArry[IDX_KIT_BODY], 8);
-                    int piebaldHeadRandom = AddonUtils.hexToInt(uuidArry[IDX_KIT_HEAD], 8);
+                    int piebaldBodyRandom = builder.randomBoundedInt(GoatVariationKeys.GOAT_KIT_BODY, 8);
+                    int piebaldHeadRandom = builder.randomBoundedInt(GoatVariationKeys.GOAT_KIT_HEAD, 8);
 
                     if (whiteSize == 2) {
                         topParent.addTexture(HAIR_PREFIX[hairType] + TX_PIEBALD_BODY[whiteSize][piebaldBodyRandom]);
@@ -687,7 +672,7 @@ public class GoatTexture {
                     if (builder.gene(68) == 2 && builder.gene(69) == 2) sockQuality = 1; // Sock Quality Modifier
 
                     // Randomize front and back socks based on weight
-                    int sockWeightRand = AddonUtils.hexToInt(uuidArry[IDX_SOCK_WEIGHT], 16);
+                    int sockWeightRand = builder.randomBoundedInt(GoatVariationKeys.GOAT_SOCKS_WEIGHT, 16);
                     if (sockWeight == -1) {
                         // Front Heavy
                         if (sockWeightRand < 12) {
@@ -726,7 +711,7 @@ public class GoatTexture {
                 if (builder.gene(130) == 2 && builder.gene(131) == 2) {
                     // Half-white modifier
                     topParent.addTexture(HAIR_PREFIX[hairType] + TX_HALFWHITE[whiteSize]);
-=                } else {
+                } else {
                     // Normal belt
                     topParent.addTexture(HAIR_PREFIX[hairType] + TX_BELT[whiteSize][beltQuality][beltRandom]);
                 }
@@ -738,7 +723,7 @@ public class GoatTexture {
             // Blaze or White Poll
             if (builder.gene(106) == 2 || builder.gene(107) == 2) {
                 // Blaze
-                int blazeRandom = AddonUtils.hexToInt(uuidArry[IDX_BLAZE], (whiteSize == 1 ? 8 : 4));
+                int blazeRandom = builder.randomBoundedInt(GoatVariationKeys.GOAT_BLAZE, (whiteSize == 1 ? 8 : 4));
                 bottomParent.addTexture(TX_BLAZE[whiteSize][blazeRandom]);
             } else if (builder.gene(106) == 3 || builder.gene(107) == 3) {
                 // White Poll
@@ -754,7 +739,7 @@ public class GoatTexture {
         }
         if (builder.gene(80) == 4 || builder.gene(81) == 4) {
             // Flowery
-            int floweryRandom = AddonUtils.hexToInt(uuidArry[IDX_FLOWERY], 4);
+            int floweryRandom = builder.randomBoundedInt(GoatVariationKeys.GOAT_FLOWERY, 4);
             if (whiteSize == 2) {
                 topParent.addTexture(HAIR_PREFIX[hairType] + TX_FLOWERY[whiteSize][floweryRandom]);
             } else {
@@ -816,7 +801,7 @@ public class GoatTexture {
             String[] sizeDescriptors = {"small", "med", "large"};
             int moonspotQuantity = 1;
             int moonspotSize = 1;
-            int moonspotRandom = AddonUtils.hexToInt(uuidArry[IDX_MOONSPOTS], 4) + 1;
+            int moonspotRandom = builder.randomBoundedInt(GoatVariationKeys.GOAT_MOONSPOTS, 4) + 1;
             if (builder.gene(86) == 2 || builder.gene(87) == 2) {
                 // Many Moonspots
                 moonspotQuantity++;
@@ -852,7 +837,7 @@ public class GoatTexture {
         parent.addTexture("misc/solid.png").rgb(color.getMoonspotColor());
     }
 
-    private static TextureGrouping makeHairDetailGroup(TextureBuilder builder, TextureGroup parent, GoatColors color, int hairType) {
+    private static void makeHairDetailGroup(TextureBuilder builder, TextureGroup parent, GoatColors color, int hairType) {
         Mask hairDetailGroup = parent.addMaskGroup();
         boolean angora = builder.gene(134) == 2 || builder.gene(135) == 2;
         boolean headWool = angora && builder.gene(136) == 2 && builder.gene(137) == 2;
