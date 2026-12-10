@@ -396,8 +396,8 @@ public class GoatTexture {
         // Black Layer
         Mask blackGroup = rootMask.content().addMaskGroup();
         makeBlackMask(builder, blackGroup.maskTexture(), hairType);
-        makeBlackColor(builder, blackGroup.content(), color);
-        
+        makeBlackColor(blackGroup.content(), color);
+
         // White Layer & Moonspots, they share a space effectively so they interact closely with each other
         Mask whiteBottomGroup = rootMask.content().addMaskGroup();
         Mask moonspotBottomGroup = rootMask.content().addMaskGroup();
@@ -409,51 +409,39 @@ public class GoatTexture {
 
 
         makeWhiteMask(builder, whiteBottomGroup.maskTexture(), whiteMiddleGroup.maskTexture(), whiteTopGroup.maskTexture(), whiteRoanGroup.maskTexture(), hairType);
-        TextureGrouping[] moonspotMaskGroups = makeMoonspotMask(goat, genes, uuidArry, hairType);
+        makeMoonspotMask(builder, moonspotBottomGroup.maskTexture(), moonspotTopGroup.maskTexture(), hairType);
 
-        // TODO: Consider phasing out the color mask system in favor of tinted textures or something.
-        TextureGrouping moonspotColorGroup = makeMoonspotColor(goat, genes, uuidArry, color);
 
-        makeBrockledWhiteColorGroup(builder, whiteBottomGroup.content(), hairType);
+        makeBrockledWhiteColor(builder, whiteBottomGroup.content(), color, hairType);
 
-        if (moonspotMaskGroups[0].isPopulated()) {
-            moonspotBottomGroup.addGrouping(moonspotMaskGroups[0]);
-            moonspotBottomGroup.addGrouping(moonspotColorGroup);
-            rootGroup.addGrouping(moonspotBottomGroup);
-        }
+        makeMoonspotColor(moonspotBottomGroup.content(), color);
+        
+        makeBrockledWhiteColor(builder, whiteMiddleGroup.content(), color, hairType);
 
-        makeBrockledWhiteColorGroup(builder, whiteMiddleGroup.content(), hairType);
+        makeMoonspotColor(moonspotTopGroup.content(), color);
 
-        if (moonspotMaskGroups[1].isPopulated()) {
-            moonspotTopGroup.addGrouping(moonspotMaskGroups[1]);
-            moonspotTopGroup.addGrouping(moonspotColorGroup);
-            rootGroup.addGrouping(moonspotTopGroup);
-        }
-
-        makeBrockledWhiteColorGroup(builder, whiteTopGroup.content(), hairType);
+        makeBrockledWhiteColor(builder, whiteTopGroup.content(), color, hairType);
 
         makeWhiteColor(whiteRoanGroup.content(), color);
 
 
-        boolean curlyOrWavy = genes[48] == 2 || genes[49] == 2;
+        boolean curlyOrWavy = builder.gene(48) == 2 || builder.gene(49) == 2;
         // Curly haired/Angora shading and details
         if (angora || curlyOrWavy) {
-            rootGroup.addGrouping(makeHairDetailGroup(goat, genes, color, hairType));
+            makeHairDetailGroup(builder, rootMask.content(), color, hairType));
         }
 
         // Detail Layer
-        TextureGrouping detailGroup = new TextureGrouping(TexturingType.MERGE_GROUP);
-        goat.addTextureToAnimalTextureGrouping(detailGroup, TX_SHADING, hairType, !angora);
-        goat.addTextureToAnimalTextureGrouping(detailGroup, TX_SHADING_ANGORA, hairType, angora); // Not masked so it doesn't go in angoraDetailGroup
-        goat.addTextureToAnimalTextureGrouping(detailGroup, "misc/udder_overlay.png");
-        rootGroup.addGrouping(detailGroup);
+        TextureGroup detailGroup = rootMask.content().addMergeGroup();
+        detailGroup.addTexture(angora ? TX_SHADING_ANGORA[hairType] : TX_SHADING[hairType]);
+        detailGroup.addTexture("misc/udder_overlay.png");
 
-        rootGroup.addGrouping(makeEyeGroup(goat, genes));
+        makeEyeGroup(builder, rootMask.content());
 
         goat.setTextureGrouping(rootGroup);
     }
 
-    private static @NotNull TextureGrouping makeBrockledWhiteColorGroup(TextureBuilder builder, TextureGroup parent, int hairType) {
+    private static void makeBrockledWhiteColor(TextureBuilder builder, TextureGroup parent, GoatColors color, int hairType) {
         Cutout brockledWhiteColorGroup = parent.addCutoutGroup();
 
         TextureGroup whiteCutoutGroup = brockledWhiteColorGroup.cutoutTexture().addMergeGroup();
@@ -471,15 +459,13 @@ public class GoatTexture {
             int brocklingRandom = 0;
             whiteCutoutGroup.addTexture(HAIR_PREFIX[hairType] + TX_BROCKLING[brocklingSize][brocklingRandom]);
         }
-        brockledWhiteColorGroup.content(whiteColorGroup);
+        makeWhiteColor(brockledWhiteColorGroup.content(), color);
     }
 
-    private static TextureGrouping makeEyeGroup(EnhancedGoat goat, int[] genes) {
-        int eyeColor = (genes[76] == 2 || genes[77] == 2) ? 1 : 0; // Blue or Yellow eyes
-        TextureGrouping eyeGroup = new TextureGrouping(TexturingType.MERGE_GROUP);
-        goat.addTextureToAnimalTextureGrouping(eyeGroup, TexturingType.APPLY_EYE_LEFT_COLOUR, TX_EYES, eyeColor, l -> true);
-        goat.addTextureToAnimalTextureGrouping(eyeGroup, "misc/eyes_pupil.png");
-        return eyeGroup;
+    private static void makeEyeGroup(TextureBuilder builder, TextureGroup parent) {
+        int eyeColor = (builder.gene(76) == 2 || builder.gene(77) == 2) ? 1 : 0; // Blue or Yellow eyes
+        parent.addTexture(TX_EYES[eyeColor]).leftEyeColour();
+        parent.addTexture("misc/eyes_pupil.png");
     }
 
 
@@ -489,28 +475,27 @@ public class GoatTexture {
     }
 
     private static void makeRedColor(TextureBuilder builder, TextureGroup parent, GoatColors color, int hairType) {
-        TextureGroup redColorGroup = parent.addMergeGroup();
         int agouti1 = builder.gene(0);
         int agouti2 = builder.gene(1);
-        redColorGroup.addTexture("misc/solid.png").tintRed();
+        parent.addTexture("misc/solid.png").tintRed();
         // Gold agouti is dominant and blocks the cream highlights, so require that it's not present.
         // Tentatively same with rec. red, although I still wonder if it might behave differently
         boolean hasCreamLayer = agouti1 != 2 && agouti2 != 2 && (builder.gene(2) != 3 || builder.gene(3) != 3);
         if (hasCreamLayer) {
             if (!TX_AGOUTI_CREAM[agouti1].isEmpty()) {
-                redColorGroup.addTexture(HAIR_PREFIX[hairType] + TX_AGOUTI_CREAM[agouti1]).rgb(color.getCreamColor());
+                parent.addTexture(HAIR_PREFIX[hairType] + TX_AGOUTI_CREAM[agouti1]).rgb(color.getCreamColor());
             }
             if (!TX_AGOUTI_CREAM[agouti2].isEmpty() && agouti1 != agouti2) {
                 // Only add this one if it's a het - otherwise it's the same texture twice and redundant
-                redColorGroup.addTexture(HAIR_PREFIX[hairType] + TX_AGOUTI_CREAM[agouti2]).rgb(color.getCreamColor());
+                parent.addTexture(HAIR_PREFIX[hairType] + TX_AGOUTI_CREAM[agouti2]).rgb(color.getCreamColor());
             }
         }
-        redColorGroup.addTexture("misc/nose.png").rgb(color.getNoseRedColor());
+        parent.addTexture("misc/nose.png").rgb(color.getNoseRedColor());
 
-        redColorGroup.addTexture("misc/udder.png").rgb(color.getSkinRedColor());
+        parent.addTexture("misc/udder.png").rgb(color.getSkinRedColor());
 
-        redColorGroup.addTexture("misc/horns_black.png");
-        redColorGroup.addTexture("misc/hooves_black.png");
+        parent.addTexture("misc/horns_black.png");
+        parent.addTexture("misc/hooves_black.png");
     }
 
     private static void makeBlackMask(TextureBuilder builder, TextureGroup parent, int hairType) {
@@ -556,13 +541,12 @@ public class GoatTexture {
         }
     }
 
-    private static void makeBlackColor(TextureBuilder builder, TextureGroup parent, GoatColors color) {
-        TextureGroup blackColorGroup = parent.addMergeGroup();
-        blackColorGroup.addTexture("misc/solid.png").tintBlack();
-        blackColorGroup.addTexture("misc/nose.png").rgb(color.getNoseBlackColor());
-        blackColorGroup.addTexture("misc/udder.png").rgb(color.getSkinBlackColor());
-        blackColorGroup.addTexture("misc/horns_black.png");
-        blackColorGroup.addTexture("misc/hooves_black.png");
+    private static void makeBlackColor(TextureGroup parent, GoatColors color) {
+        parent.addTexture("misc/solid.png").tintBlack();
+        parent.addTexture("misc/nose.png").rgb(color.getNoseBlackColor());
+        parent.addTexture("misc/udder.png").rgb(color.getSkinBlackColor());
+        parent.addTexture("misc/horns_black.png");
+        parent.addTexture("misc/hooves_black.png");
     }
 
     public static int getWhiteExtension(int[] genes) {
@@ -812,21 +796,20 @@ public class GoatTexture {
     }
 
     private static void makeWhiteColor(TextureGroup parent, GoatColors color){
-        TextureGroup whiteColorGroup = parent.addMergeGroup();
-        whiteColorGroup.addTexture("misc/solid.png").rgb(color.getWhiteColor());
-        whiteColorGroup.addTexture("misc/nose.png").rgb(color.getNoseWhiteColor());
-        whiteColorGroup.addTexture("misc/udder.png").rgb(color.getSkinWhiteColor());
-        whiteColorGroup.addTexture("misc/horns_white.png");
-        whiteColorGroup.addTexture("misc/hooves_white.png");
+        parent.addTexture("misc/solid.png").rgb(color.getWhiteColor());
+        parent.addTexture("misc/nose.png").rgb(color.getNoseWhiteColor());
+        parent.addTexture("misc/udder.png").rgb(color.getSkinWhiteColor());
+        parent.addTexture("misc/horns_white.png");
+        parent.addTexture("misc/hooves_white.png");
     }
 
-    private static TextureGrouping[] makeMoonspotMask(EnhancedGoat goat, int[] genes, char[] uuidArry, int hairType) {
+    private static void makeMoonspotMask(TextureBuilder builder, TextureGroup bottomParent, TextureGroup topParent, int hairType) {
         // In the current state of things, only one moonspot size can exist at a time, making the two groups unnecessary.
         // But it's very likely we'll at some point try to implement multiple sizes on a single goat, so I figure it's
         // better to plan ahead a bit and not make my life harder than necessary when the time comes.
         TextureGrouping moonspotBottomGroup = new TextureGrouping(TexturingType.MERGE_GROUP);
         TextureGrouping moonspotTopGroup = new TextureGrouping(TexturingType.MERGE_GROUP);
-        if (genes[84] == 2 || genes[85] == 2) {
+        if (builder.gene(84) == 2 || builder.gene(85) == 2) {
             // Because of the sheer quantity of moonspots textures, making a 3-dimensional array of them all feels excessive.
             // Instead, just piece together the texture name based on fixed descriptors
             String[] quantityDescriptors = {"few", "some", "many"};
@@ -834,20 +817,20 @@ public class GoatTexture {
             int moonspotQuantity = 1;
             int moonspotSize = 1;
             int moonspotRandom = AddonUtils.hexToInt(uuidArry[IDX_MOONSPOTS], 4) + 1;
-            if (genes[86] == 2 || genes[87] == 2) {
+            if (builder.gene(86) == 2 || builder.gene(87) == 2) {
                 // Many Moonspots
                 moonspotQuantity++;
             }
-            if (genes[86] == 3 | genes[87] == 3) { // Note that many and some are not mutually exclusive
+            if (builder.gene(86) == 3 | builder.gene(87) == 3) { // Note that many and some are not mutually exclusive
                 // Some Moonspots
                 moonspotQuantity--;
             }
 
-            if (genes[88] == 2 || genes[89] == 2) {
+            if (builder.gene(88) == 2 || builder.gene(89) == 2) {
                 // Larger Moonspots
                 moonspotSize++;
             }
-            if (genes[88] == 3 | genes[89] == 3) { // Again, not mutually exclusive
+            if (builder.gene(88) == 3 | builder.gene(89) == 3) { // Again, not mutually exclusive
                 // Smaller Moonspots
                 moonspotSize--;
             }
@@ -855,33 +838,31 @@ public class GoatTexture {
             String texturePath = HAIR_PREFIX[hairType] + "moonspots/moonspots_" +
                     quantityDescriptors[moonspotQuantity] + "_" + sizeDescriptors[moonspotSize] + moonspotRandom + ".png";
 
-            String textureName = "ms" + hairType + "-" + moonspotQuantity + "-" + moonspotSize + "-" + moonspotRandom;
-
-            goat.addTextureToAnimalTextureGrouping(moonspotSize == 0 ? moonspotBottomGroup : moonspotTopGroup, texturePath, textureName);
+            if (moonspotSize == 0) {
+                bottomParent.addTexture(texturePath);
+            }
+            else {
+                topParent.addTexture(texturePath);
+            }
 
         }
-        return new TextureGrouping[]{moonspotBottomGroup, moonspotTopGroup};
     }
 
-    private static TextureGrouping makeMoonspotColor(EnhancedGoat goat, int[] genes, char[] uuidArry, GoatColors color) {
-        TextureGrouping moonspotColorGroup = new TextureGrouping(TexturingType.MERGE_GROUP);
-        goat.addTextureToAnimalTextureGrouping(moonspotColorGroup, TexturingType.APPLY_RGB, "misc/solid.png", "ms", color.getMoonspotColor());
-        return moonspotColorGroup;
+    private static void makeMoonspotColor(TextureGroup parent, GoatColors color) {
+        parent.addTexture("misc/solid.png").rgb(color.getMoonspotColor());
     }
 
-    private static TextureGrouping makeHairDetailGroup(EnhancedGoat goat, int[] genes, GoatColors color, int hairType) {
-        TextureGrouping hairDetailGroup = new TextureGrouping(TexturingType.MASK_GROUP);
-        boolean angora = genes[134] == 2 || genes[135] == 2;
-        boolean headWool = angora && genes[136] == 2 && genes[137] == 2;
+    private static TextureGrouping makeHairDetailGroup(TextureBuilder builder, TextureGroup parent, GoatColors color, int hairType) {
+        Mask hairDetailGroup = parent.addMaskGroup();
+        boolean angora = builder.gene(134) == 2 || builder.gene(135) == 2;
+        boolean headWool = angora && builder.gene(136) == 2 && builder.gene(137) == 2;
         int hairCurliness = 0;
-        if (genes[48] == 2 || genes[49] == 2) {
-            hairCurliness = genes[48] == genes[49] ? 2 : 1; // Curly if homozygous, wavy otherwise
+        if (builder.gene(48) == 2 || builder.gene(49) == 2) {
+            hairCurliness = builder.gene(48) == builder.gene(49) ? 2 : 1; // Curly if homozygous, wavy otherwise
         }
-        goat.addDelimiter("h");
-        goat.addTextureToAnimalTextureGrouping(hairDetailGroup, TX_ANGORA_MASK, headWool ? 1 : 0, true);
-        if (angora) goat.addTextureToAnimalTextureGrouping(hairDetailGroup, TexturingType.APPLY_RGB, "misc/angora_lightness.png", "an", color.getWhiteColor());
+        hairDetailGroup.maskTexture().addTexture(TX_ANGORA_MASK[headWool ? 1 : 0]);
+        hairDetailGroup.content().addTextureIf(angora, "misc/angora_lightness.png").rgb(color.getWhiteColor());
         // TODO: Make it use longhair curly textures (once we have those) instead of just disabling
-        goat.addTextureToAnimalTextureGrouping(hairDetailGroup, TX_HAIR_TEXTURE, hairCurliness, hairCurliness != 0 && hairType == 0);
-        return hairDetailGroup;
+        hairDetailGroup.content().addTextureIf(hairCurliness != 0 && hairType == 0, TX_HAIR_TEXTURE[hairCurliness]);
     }
 }
