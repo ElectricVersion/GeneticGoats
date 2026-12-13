@@ -1,11 +1,9 @@
 package com.electricversion.geneticgoats.entity.texture;
 
 import com.electricversion.geneticgoats.entity.EnhancedGoat;
-import com.electricversion.geneticgoats.util.AddonUtils;
 import com.electricversion.geneticgoats.util.GoatVariationKeys;
 import mokiyoki.enhancedanimals.renderer.texture.*;
 import net.minecraft.util.Mth;
-import org.jetbrains.annotations.NotNull;
 
 public class GoatTexture {
 
@@ -27,7 +25,7 @@ public class GoatTexture {
             "misc/short_hair_overlay.png", "misc/long_hair_overlay.png"
     };
 
-    private static final String[] TX_HAIR_TEXTURE = new String[] {
+    private static final String[] TX_HAIR_TEXTURE = new String[]{
             "", "misc/hair_wavy.png", "misc/hair_curly.png"
     };
 
@@ -214,10 +212,10 @@ public class GoatTexture {
     private static final String[][][] TX_SOCKS_FRONT = new String[][][]{
             {
                     {
-                        "",
+                            "",
                     },
                     {
-                        "",
+                            "",
                     }
             },
             { // LOW
@@ -406,21 +404,26 @@ public class GoatTexture {
         Mask moonspotBottomGroup = rootMask.content().addMaskGroup();
         Mask whiteMiddleGroup = rootMask.content().addMaskGroup();
         Mask moonspotTopGroup = rootMask.content().addMaskGroup();
-        Mask whiteTopGroup =  rootMask.content().addMaskGroup();
+        Mask whiteTopGroup = rootMask.content().addMaskGroup();
         Mask whiteRoanGroup = rootMask.content().addMaskGroup();
 
         makeWhiteMask(builder, whiteBottomGroup.maskTexture(), whiteMiddleGroup.maskTexture(), whiteTopGroup.maskTexture(), whiteRoanGroup.maskTexture(), hairType);
         makeMoonspotMask(builder, moonspotBottomGroup.maskTexture(), moonspotTopGroup.maskTexture(), hairType);
 
-        if (whiteBottomGroup.maskTexture().grouping().isPopulated()) makeBrockledWhiteColor(builder, whiteBottomGroup.content(), color, hairType);
+        if (whiteBottomGroup.maskTexture().grouping().isPopulated())
+            makeBrockledWhiteColor(builder, whiteBottomGroup.content(), color, hairType);
 
-        if (moonspotBottomGroup.maskTexture().grouping().isPopulated()) makeMoonspotColor(moonspotBottomGroup.content(), color);
+        if (moonspotBottomGroup.maskTexture().grouping().isPopulated())
+            makeMoonspotColor(moonspotBottomGroup.content(), color);
 
-        if (whiteMiddleGroup.maskTexture().grouping().isPopulated())makeBrockledWhiteColor(builder, whiteMiddleGroup.content(), color, hairType);
+        if (whiteMiddleGroup.maskTexture().grouping().isPopulated())
+            makeBrockledWhiteColor(builder, whiteMiddleGroup.content(), color, hairType);
 
-        if (moonspotTopGroup.maskTexture().grouping().isPopulated()) makeMoonspotColor(moonspotTopGroup.content(), color);
+        if (moonspotTopGroup.maskTexture().grouping().isPopulated())
+            makeMoonspotColor(moonspotTopGroup.content(), color);
 
-        if (whiteTopGroup.maskTexture().grouping().isPopulated()) makeBrockledWhiteColor(builder, whiteTopGroup.content(), color, hairType);
+        if (whiteTopGroup.maskTexture().grouping().isPopulated())
+            makeBrockledWhiteColor(builder, whiteTopGroup.content(), color, hairType);
 
         if (whiteRoanGroup.maskTexture().grouping().isPopulated()) makeWhiteColor(whiteRoanGroup.content(), color);
 
@@ -590,7 +593,8 @@ public class GoatTexture {
             if (schwartzalSize > 0)
                 whiteSize = Math.min(2, whiteSize + 1); // Anything above low expression boosts overall white
             int schwartzalRandom = 0;
-            topParent.addTexture(HAIR_PREFIX[hairType] + TX_SCHWARTZAL[schwartzalSize][schwartzalRandom]);}
+            topParent.addTexture(HAIR_PREFIX[hairType] + TX_SCHWARTZAL[schwartzalSize][schwartzalRandom]);
+        }
 
         // KIT locus
         if (builder.gene(4) == 2 || builder.gene(5) == 2) {
@@ -661,13 +665,10 @@ public class GoatTexture {
                         if (builder.gene(164) == builder.gene(165)) {
                             // Homozygous back-heavy
                             sockWeight = 1;
-                        }
-                        else {
+                        } else {
                             sockWeight = 0;
                         }
-                    }
-
-                    else if (builder.gene(164) == 3 && builder.gene(165) == 3) {
+                    } else if (builder.gene(164) == 3 && builder.gene(165) == 3) {
                         // Homozygous even
                         sockWeight = 0;
                     }
@@ -694,7 +695,7 @@ public class GoatTexture {
                             sockFrontSize = sockSize;
                         } else if (sockWeightRand < 15) {
                             sockFrontSize = sockSize;
-                            sockBackSize = Mth.ceil(sockSize/2F);
+                            sockBackSize = Mth.ceil(sockSize / 2F);
                         } else {
                             sockBackSize = sockSize;
                         }
@@ -703,13 +704,12 @@ public class GoatTexture {
                         if (sockWeightRand < 12) {
                             sockBackSize = sockSize;
                         } else if (sockWeightRand < 15) {
-                            sockFrontSize = Mth.ceil(sockSize/2F);;
+                            sockFrontSize = Mth.ceil(sockSize / 2F);
                             sockBackSize = sockSize;
                         } else {
                             sockFrontSize = sockSize;
                         }
-                    }
-                    else {
+                    } else {
                         // Even
                         if (sockWeightRand < 12) {
                             sockFrontSize = sockSize;
@@ -795,7 +795,7 @@ public class GoatTexture {
         return whiteCutoutGroup;
     }
 
-    private static void makeWhiteColor(TextureGroup parent, GoatColors color){
+    private static void makeWhiteColor(TextureGroup parent, GoatColors color) {
         parent.addTexture("misc/solid.png").rgb(color.getWhiteColor());
         parent.addTexture("misc/nose.png").rgb(color.getNoseWhiteColor());
         parent.addTexture("misc/udder.png").rgb(color.getSkinWhiteColor());
@@ -840,8 +840,7 @@ public class GoatTexture {
 
             if (moonspotSize == 0) {
                 bottomParent.addTexture(texturePath);
-            }
-            else {
+            } else {
                 topParent.addTexture(texturePath);
             }
 
