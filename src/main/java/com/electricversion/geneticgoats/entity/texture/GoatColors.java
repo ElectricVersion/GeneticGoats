@@ -72,7 +72,7 @@ public class GoatColors {
         red[2] = clamp(red[2], 0.29F, white[2]);
     }
 
-    protected static GoatColors calculateColors(EnhancedGoat goat, int[] genes, char[] uuidArry, boolean isBaby) {
+    protected static GoatColors calculateColors(EnhancedGoat goat, int[] genes, boolean isBaby) {
 
         GoatColors color = new GoatColors();
 
