@@ -15,7 +15,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class GoatGeneticsInitializer extends AbstractGeneticsInitialiser {
 
-    public static final int AUTOSOMAL_GENES_LENGTH = 166;
+    public static final int AUTOSOMAL_GENES_LENGTH = 168;
     public static final int SEXLINKED_GENES_LENGTH = 2;
 
     int WTC = GoatsCommonConfig.COMMON.wildTypeChance.get();
@@ -386,14 +386,15 @@ public class GoatGeneticsInitializer extends AbstractGeneticsInitialiser {
         autosomalGenes[98] = randomizeGene(99);
         autosomalGenes[99] = randomizeGene(99);
 
-        /* HORN SHORTENER 1
+        /* HORN LENGTH 1
          * 1 - Wildtype
          * 2 - Shorter Horns; Dominant
+         * 3 - Bigger Horns; Recessive
          */
-        autosomalGenes[100] = randomizeGene(2);
-        autosomalGenes[101] = randomizeGene(2);
+        autosomalGenes[100] = randomizeGene(3);
+        autosomalGenes[101] = randomizeGene(3);
 
-        /* HORN SHORTENER 2
+        /* HORN LENGTH 2
          * 1 - Wildtype
          * 2 - Shorter Horns; Dominant
          * 3 - Shorter Thicker Horns; Dominant
@@ -599,6 +600,11 @@ public class GoatGeneticsInitializer extends AbstractGeneticsInitialiser {
         autosomalGenes[164] = randomizeGene(2);
         autosomalGenes[165] = randomizeGene(2);
 
+        /* HORN SEGMENTS
+         *
+         */
+        autosomalGenes[166] = randomizeGene(9);
+        autosomalGenes[167] = randomizeGene(9);
 
         return new Genes(sexlinkedGenes, autosomalGenes);
     }

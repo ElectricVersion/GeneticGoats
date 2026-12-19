@@ -28,6 +28,7 @@ public class GoatPhenotype implements Phenotype {
 
     public float getEarXRot() {
         return earXRot;
+
     }
 
     public float getEarZ() {
@@ -465,26 +466,33 @@ public class GoatPhenotype implements Phenotype {
         }
     }
 
-    private float[] calculateHornSegment(int geneValue, float wildtypeX, float wildtypeZ) {
+    private float[] calculateHornSegment(int geneValue, float wildtypeX, float xMin, float xMax, float zMin, float zMax) {
         if (geneValue == 1) {
-            return new float[]{wildtypeX, wildtypeZ};
+            return new float[]{wildtypeX * Mth.HALF_PI, 0F};
         }
 
-        float[] digitXRotations = {
-                0F, 0F,
-                -0.0625F * Mth.HALF_PI, -0.1F * Mth.HALF_PI, -0.125F * Mth.HALF_PI, -0.1875F * Mth.HALF_PI,
-                -0.225F * Mth.HALF_PI, -0.25F * Mth.HALF_PI, -0.3125F * Mth.HALF_PI, -0.375F * Mth.HALF_PI,
+        float[] lerpFactors = {
+                0.5F, 0.5F,
+                0F, 0.125F, 0.25F, 0.375F,
+                0.625F, 0.75F, 0.875F, 1F,
         };
 
-        float[] digitZRotations = {
-                0F, 0F,
-                -0.125F * Mth.HALF_PI, -0.0625F * Mth.HALF_PI, -0.03125F * Mth.HALF_PI, 0.0625F * Mth.HALF_PI,
-                0.125F * Mth.HALF_PI, 0.1875F * Mth.HALF_PI, 0.25F * Mth.HALF_PI, 0.375F * Mth.HALF_PI,
-        };
-        float xRot = digitXRotations[getDigit(geneValue, 0)];
-        float zRot = digitZRotations[getDigit(geneValue, 1)];
+//        float[] digitXRotations = {
+//                0F, 0F,
+//                0.25F, 0.1875F, 0.125F, 0.0625F,
+//                -0.225F, -0.25F, -0.3125F, -0.375F,
+//        };
+//
+//        float[] digitZRotations = {
+//                0F, 0F,
+//                -0.375F, -0.25F, -0.1875F, -0.125F,
+//                0.125F, 0.1875F, 0.25F, 0.375F,
+//        };
 
-        return new float[]{xRot, zRot};
+        float xRot = Mth.lerp(lerpFactors[getDigit(geneValue, 0)], xMin, xMax);
+        float zRot = Mth.lerp(lerpFactors[getDigit(geneValue, 1)], zMin, zMax);
+
+        return new float[]{xRot * Mth.HALF_PI, zRot * Mth.HALF_PI};
     }
 
     private void calculateHorns(int[] genes) {
@@ -502,8 +510,12 @@ public class GoatPhenotype implements Phenotype {
         float[] hornZRots = new float[MAX_HORN_LENGTH];
 
         // Horn Base
-        float[] baseRots1 = calculateHornSegment(genes[154], 0, 0);
-        float[] baseRots2 = calculateHornSegment(genes[155], 0, 0);
+        float xMin = 0F;
+        float xMax = isFemale() ? -0.25F : -0.375F;
+        float zMin = isFemale() ? -0.0625F : -0.125F;
+        float zMax = isFemale() ? 0.25F : 0.375F;
+        float[] baseRots1 = calculateHornSegment(genes[154], 0, xMin, xMax, zMin, zMax);
+        float[] baseRots2 = calculateHornSegment(genes[155], 0, xMin, xMax, zMin, zMax);
         // Note the divide by 4 - this gene is intentionally only half as strong as the others
         float fullHornXRot = (baseRots1[0] + baseRots2[0]) / 4F;
         float fullHornYRot = (0.1875F * Mth.HALF_PI) + ((baseRots1[1] + baseRots2[1]) / 4F);
@@ -511,33 +523,38 @@ public class GoatPhenotype implements Phenotype {
         fullHornRightRotation = new Vector3f(fullHornXRot, 0f, -fullHornYRot);
 
         // Horn Root
-        float[] rootRots1 = calculateHornSegment(genes[90], 0, 0);
-        float[] rootRots2 = calculateHornSegment(genes[91], 0, 0);
+        float[] rootRots1 = calculateHornSegment(genes[90], 0, xMin, xMax, zMin, zMax);
+        float[] rootRots2 = calculateHornSegment(genes[91], 0, xMin, xMax, zMin, zMax);
         // Note the divide by 4 - this gene is intentionally only half as strong as the others
         hornXRots[0] = (rootRots1[0] + rootRots2[0]) / 4F;
         hornZRots[0] = (rootRots1[1] + rootRots2[1]) / 4F;
 
         // Horn Middle 1
-        float[] middle1Rots1 = calculateHornSegment(genes[92], -0.125F * Mth.HALF_PI, 0);
-        float[] middle1Rots2 = calculateHornSegment(genes[93], -0.125F * Mth.HALF_PI, 0);
+        xMin = isFemale() ? 0F : 0.0625F;
+        float[] middle1Rots1 = calculateHornSegment(genes[92], -0.125F, xMin, xMax, zMin, zMax);
+        float[] middle1Rots2 = calculateHornSegment(genes[93], -0.125F, xMin, xMax, zMin, zMax);
         hornXRots[4] = (middle1Rots1[0] + middle1Rots2[0]) / 2F;
         hornZRots[4] = (middle1Rots1[1] + middle1Rots2[1]) / 2F;
 
         // Horn Middle 2
-        float[] middle2Rots1 = calculateHornSegment(genes[94], -0.125F * Mth.HALF_PI, 0);
-        float[] middle2Rots2 = calculateHornSegment(genes[95], -0.125F * Mth.HALF_PI, 0);
+        xMin = isFemale() ? 0F : 0.125F;
+        zMin = isFemale() ? -0.0625F : -0.25F;
+        float[] middle2Rots1 = calculateHornSegment(genes[94], -0.125F, xMin, xMax, zMin, zMax);
+        float[] middle2Rots2 = calculateHornSegment(genes[95], -0.125F, xMin, xMax, zMin, zMax);
         hornXRots[8] = (middle2Rots1[0] + middle2Rots2[0]) / 2F;
         hornZRots[8] = (middle2Rots1[1] + middle2Rots2[1]) / 2F;
 
         // Horn Middle 3
-        float[] middle3Rots1 = calculateHornSegment(genes[96], -0.1875F * Mth.HALF_PI, 0);
-        float[] middle3Rots2 = calculateHornSegment(genes[97], -0.1875F * Mth.HALF_PI, 0);
+        xMin = isFemale() ? 0F : 0.25F;
+        float[] middle3Rots1 = calculateHornSegment(genes[96], -0.1875F, xMin, xMax, zMin, zMax);
+        float[] middle3Rots2 = calculateHornSegment(genes[97], -0.1875F, xMin, xMax, zMin, zMax);
         hornXRots[12] = (middle3Rots1[0] + middle3Rots2[0]) / 2F;
         hornZRots[12] = (middle3Rots1[1] + middle3Rots2[1]) / 2F;
 
         // Horn Tip
-        float[] tipRots1 = calculateHornSegment(genes[98], -0.1875F * Mth.HALF_PI, 0);
-        float[] tipRots2 = calculateHornSegment(genes[99], -0.1875F * Mth.HALF_PI, 0);
+        xMin = isFemale() ? 0F : 0.375F;
+        float[] tipRots1 = calculateHornSegment(genes[98], -0.1875F, xMin, xMax, zMin, zMax);
+        float[] tipRots2 = calculateHornSegment(genes[99], -0.1875F, xMin, xMax, zMin, zMax);
         hornXRots[16] = (tipRots1[0] + tipRots2[0]) / 2F;
         hornZRots[16] = (tipRots1[1] + tipRots2[1]) / 2F;
 
@@ -556,6 +573,8 @@ public class GoatPhenotype implements Phenotype {
 
         if (genes[100] == 2 || genes[101] == 2) {
             hornLength -= 2;
+        } else if (genes[100] == 3 && genes[101] == 3) {
+            hornThickness += isFemale() ? 0.125F : 0.25F;
         }
 
         if (genes[102] != 1 || genes[103] != 1) {

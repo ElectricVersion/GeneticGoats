@@ -3,6 +3,7 @@ package com.electricversion.geneticgoats.util;
 import net.minecraft.util.Mth;
 
 public class AddonUtils {
+    // Returns the value of a single digit of a base-10 integer, indexed from right to left
     public static int getDigit(int number, int index) {
         return (int) (number / Math.pow(10, index)) % 10;
     }
